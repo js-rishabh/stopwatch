@@ -2,40 +2,59 @@ import './App.css';
 import { useState, useEffect } from 'react';
 
 function App() {
-  const [time, setTime] = useState(0);
-  const [running, setRunning] = useState(false);
+  let [todolist, setTodolist] = useState([]);
+  let saveTodolist = (event) => {
+    let toname = event.target.toname.value;
 
-  useEffect(() => {
-    let interval;
-    if (running) {
-      interval = setInterval(() => {
-        setTime((prevTime) => prevTime + 10);
-      }, 10);
+    if (!todolist.includes(toname)) {
+      let finaltodolist = [...todolist, toname];
+      setTodolist(finaltodolist);
     } else {
-      clearInterval(interval);
+      alert("already exist");
     }
-    return () => clearInterval(interval);
-  }, [running]);
+
+    event.preventDefault();
+  }
+
+  let list = todolist.map((value, index) => {
+    return (
+      <Todolistitems
+        value={value}
+        key={index}
+        indexNumber={index}
+        todolist={todolist}
+        setTodolist={setTodolist}
+      />
+    )
+  })
 
   return (
-    <>
-      <h1>STOPWATCH</h1>
-      <p></p>
-      <div>
-        <span>{("0" + Math.floor((time / 60000) % 60)).slice(-2)}</span>:
-        <span>{("0" + Math.floor((time / 1000) % 60)).slice(-2)}</span>:
-        <span>{("0" + Math.floor((time / 10) % 100)).slice(-2)}</span>
+    <div>
+      <h1>TO DO LIST</h1>
+      <form onSubmit={saveTodolist}>
+        <input type='text' name='toname'></input><button>ADD</button>
+      </form>
+      <div className='outerdiv'>
+        <ul>
+          {list}
+        </ul>
       </div>
-      <div>
-        {running ? (
-          <button onClick={() => setRunning(false)}>Stop</button>
-        ) : (
-          <button onClick={() => setRunning(true)}>Start</button>
-        )}
-        <button onClick={() => setTime(0)}>Reset</button>
-      </div>
-    </>
+
+    </div>
   );
 }
 
 export default App;
+
+
+function Todolistitems({ value, indexNumber, todolist, setTodolist }) {
+
+  let deleteRow = () => {
+    let finalList = todolist.filter((v, i) => i != indexNumber);//filter (current_element,index)
+    setTodolist(finalList);
+  }
+
+  return (
+    <li>{value} <span className="cross" onClick={deleteRow}>&times;</span></li>
+  )
+}
